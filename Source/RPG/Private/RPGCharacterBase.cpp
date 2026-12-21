@@ -10,10 +10,17 @@ ARPGCharacterBase::ARPGCharacterBase()
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-    //컴포넌트 생성
-    AbilitySystemComponent = CreateDefaultSubobject<URPGAbilitySystemComponent>(TEXT("RPGAbilitySystemComponent"));
-    //네트워크 복제 활성화
-    AbilitySystemComponent->SetIsReplicated(true);
+
+    { //IAbilitySystemInterface
+
+        //컴포넌트 생성
+        AbilitySystemComponent = CreateDefaultSubobject<URPGAbilitySystemComponent>(TEXT("RPGAbilitySystemComponent"));
+        //네트워크 복제 활성화
+        AbilitySystemComponent->SetIsReplicated(true);
+
+        AttributeSet = CreateDefaultSubobject<URPGAttributeSet>(TEXT("URPGAttributeSet"));
+    }
+
 }
 
 void ARPGCharacterBase::PossessedBy(AController* NewController)
@@ -28,7 +35,31 @@ void ARPGCharacterBase::UnPossessed()
 void ARPGCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
+    AActor* testActor = this;
+
+    IAbilitySystemInterface* AbilitySystemInterface =
+        Cast<IAbilitySystemInterface>(testActor);
+
+    if (AbilitySystemInterface == nullptr)
+    {
+        MYSCREENLOG_ERROR("[GAS] AbilitySystemInterface Null");
+        return;
+    }
+
+    MYSCREENLOG("[GAS] AbilitySystemInterface Sucess");
+
+
+    UAbilitySystemComponent* ASC = AbilitySystemInterface->GetAbilitySystemComponent();
+
+    if (!IsValid(ASC))
+    {
+        MYSCREENLOG_ERROR("[GAS] ASC Null");
+        return;
+    }
+
+    MYSCREENLOG("[GAS] ASC Sucess");
+
 }
 
 // Called every frame
@@ -45,26 +76,30 @@ void ARPGCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 }
 
-float ARPGCharacterBase::GetMaxHealth() const
-{
-    MYLOGTRACE("ARPGCharacterBase::GetMaxHealth()");
 
-    //GAS 시스템에 있는 데이터를 사용
 
-    return 100.0f;
-}
-
-float ARPGCharacterBase::GetHealth() const
-{
-    MYLOGTRACE("ARPGCharacterBase::GetHealth()");
-
-    //GAS 시스템에 있는 데이터를 사용
-
-    return 50.0f;
-}
 
 UAbilitySystemComponent* ARPGCharacterBase::GetAbilitySystemComponent() const
 {
     return AbilitySystemComponent;
 }
 
+float ARPGCharacterBase::GetHealth() const
+{
+    if (!AttributeSet)
+    {
+        return 1.0f;
+    }
+
+    return AttributeSet->GetHealth();
+}
+
+float ARPGCharacterBase::GetMaxHealth() const
+{
+    if (!AttributeSet)
+    {
+        return 1.0f;
+    }
+
+    return AttributeSet->GetMaxHealth();
+}

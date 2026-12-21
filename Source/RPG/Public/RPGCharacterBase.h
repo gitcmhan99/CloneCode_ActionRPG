@@ -5,7 +5,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "GameplayTagContainer.h"
+
 #include "RPGAbilitySystemComponent.h"
+#include "RPGAttributeSet.h"
+
 #include "AbilitySystemInterface.h"
 #include "RPGCharacterBase.generated.h"
 
@@ -34,16 +37,6 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-#pragma region Widget
-
-    UFUNCTION(BlueprintCallable)
-    virtual float GetMaxHealth() const;
-
-    UFUNCTION(BlueprintCallable)
-    virtual float GetHealth() const;
-
-#pragma endregion
-
 #pragma region BlueprintImplementableEvent
 
     UFUNCTION(BlueprintImplementableEvent)
@@ -60,8 +53,15 @@ public:
     // IAbilitySystemInterface을(를) 통해 상속됨
     UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
+    UPROPERTY()
+    URPGAttributeSet* AttributeSet;
+
+public:
+    UFUNCTION(BlueprintCallable, Category = "Health")
+    virtual float GetHealth() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Health")
+    virtual float GetMaxHealth() const;
+
 #pragma endregion
-
-    
-
 };
