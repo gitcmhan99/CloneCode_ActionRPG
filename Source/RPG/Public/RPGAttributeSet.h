@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
+#include "AbilitySystemComponent.h"
 #include "RPGAttributeSet.generated.h"
 
 // Uses macros from AttributeSet.h

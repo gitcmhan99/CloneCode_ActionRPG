@@ -25,7 +25,7 @@ public:
 public:
     virtual void PossessedBy(AController* NewController) override;
     virtual void UnPossessed() override;
-
+    virtual void OnRep_Controller() override;
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -53,7 +53,7 @@ public:
     // IAbilitySystemInterface을(를) 통해 상속됨
     UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
-    UPROPERTY()
+    UPROPERTY(EditAnywhere)
     URPGAttributeSet* AttributeSet;
 
 public:
@@ -63,5 +63,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Health")
     virtual float GetMaxHealth() const;
 
+
+public:
+    UFUNCTION(BlueprintCallable, Category = "Health")
+    void TestHealthValue();
 #pragma endregion
 };

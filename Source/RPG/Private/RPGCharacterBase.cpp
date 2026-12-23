@@ -25,10 +25,31 @@ ARPGCharacterBase::ARPGCharacterBase()
 
 void ARPGCharacterBase::PossessedBy(AController* NewController)
 {
+    Super::PossessedBy(NewController);
+
+    if (AbilitySystemComponent)
+    {
+        //void UAbilitySystemComponent::InitAbilityActorInfo(AActor* InOwnerActor, AActor* InAvatarActor)
+        //InOwnerActor  : HP를 소유
+        //InAvatarActor : HP를 사용
+        AbilitySystemComponent->InitAbilityActorInfo(this, this);
+    }
 }
 
 void ARPGCharacterBase::UnPossessed()
 {
+    Super::UnPossessed();
+}
+
+void ARPGCharacterBase::OnRep_Controller()
+{
+    Super::OnRep_Controller();
+
+    if (AbilitySystemComponent)
+    {
+        //정보 갱신
+        AbilitySystemComponent->RefreshAbilityActorInfo();
+    }
 }
 
 // Called when the game starts or when spawned
@@ -59,7 +80,6 @@ void ARPGCharacterBase::BeginPlay()
     }
 
     MYSCREENLOG("[GAS] ASC Sucess");
-
 }
 
 // Called every frame
@@ -102,4 +122,34 @@ float ARPGCharacterBase::GetMaxHealth() const
     }
 
     return AttributeSet->GetMaxHealth();
+}
+
+void ARPGCharacterBase::TestHealthValue()
+{
+    if (!IsValid(AttributeSet))
+    {
+        return;
+    }
+
+    const float baseMaxValue = AttributeSet->MaxHealth.GetBaseValue();
+    const float baseValue = AttributeSet->Health.GetBaseValue();
+
+
+    MYLOG("Start0");
+
+    AttributeSet->SetMaxHealth(100.0f);
+    AttributeSet->SetHealth(100.0f);
+
+    MYLOG("Value Set Complete %f, %f", AttributeSet->Health.GetBaseValue(), AttributeSet->GetHealth());
+
+    const float changeValue = AttributeSet->Health.GetBaseValue() - 30.0f;
+
+    const FGameplayAttribute HP = URPGAttributeSet::GetHealthAttribute();
+
+    AbilitySystemComponent->SetNumericAttributeBase(
+        HP,
+        changeValue
+    );
+
+    MYLOG("Complete %f, %f", AttributeSet->Health.GetBaseValue(), AttributeSet->GetHealth());
 }
