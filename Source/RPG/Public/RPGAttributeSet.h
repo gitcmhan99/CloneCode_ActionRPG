@@ -30,6 +30,7 @@ public:
     FGameplayAttributeData Health;
     ATTRIBUTE_ACCESSORS(URPGAttributeSet, Health)
 
+
     UPROPERTY(BlueprintReadOnly, Category = "Health")
     FGameplayAttributeData MaxHealth;
     ATTRIBUTE_ACCESSORS(URPGAttributeSet, MaxHealth)

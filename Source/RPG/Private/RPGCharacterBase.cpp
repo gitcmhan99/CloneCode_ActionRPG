@@ -33,6 +33,9 @@ void ARPGCharacterBase::PossessedBy(AController* NewController)
         //InOwnerActor  : HP를 소유
         //InAvatarActor : HP를 사용
         AbilitySystemComponent->InitAbilityActorInfo(this, this);
+
+        AttributeSet->SetMaxHealth(100.0f);
+        AttributeSet->SetHealth(100.0f);
     }
 }
 
@@ -97,8 +100,6 @@ void ARPGCharacterBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 }
 
 
-
-
 UAbilitySystemComponent* ARPGCharacterBase::GetAbilitySystemComponent() const
 {
     return AbilitySystemComponent;
@@ -152,4 +153,50 @@ void ARPGCharacterBase::TestHealthValue()
     );
 
     MYLOG("Complete %f, %f", AttributeSet->Health.GetBaseValue(), AttributeSet->GetHealth());
+}
+
+void ARPGCharacterBase::TestHealthValueEffect()
+{
+    if (!IsValid(AbilitySystemComponent))
+    {
+        MYLOG_ERROR("AbilitySystemComponent.NoyIsValid");
+        return;
+    }
+
+    if (!IsValid(AttributeSet))
+    {
+        MYLOG_ERROR("AttributeSet.NoyIsValid");
+        return;
+    }
+
+    if (!TestDamageEffect)
+    {
+        MYLOG_ERROR("TestDamageEffect.NoyIsValid");
+        return;
+    }
+
+    const float oldHealth = GetHealth();
+
+    //1. FGameplayEffectContextHandle
+    FGameplayEffectContextHandle effectContext = AbilitySystemComponent->MakeEffectContext();
+
+    //2. FGameplayEffectSpecHandle
+    //MakeOutgoingSpec(TSubclassOf<UGameplayEffect> GameplayEffectClass, float Level, FGameplayEffectContextHandle Context)
+    FGameplayEffectSpecHandle specHandle = AbilitySystemComponent->MakeOutgoingSpec(
+        TestDamageEffect,
+        1.0f,
+        effectContext
+    );
+
+    if (!specHandle.IsValid())
+    {
+        MYLOG_ERROR("specHandle.NoyIsValid");
+        return;
+    }
+
+    //3. ApplyGameplayEffectSpecToSelf
+    //ApplyGameplayEffectSpecToSelf(const FGameplayEffectSpec &Spec, FPredictionKey PredictionKey)
+    AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*specHandle.Data.Get());
+
+    MYLOG("Complete oldHealth: %f, GetHealth: %f", oldHealth, GetHealth());
 }

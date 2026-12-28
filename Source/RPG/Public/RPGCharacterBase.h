@@ -67,5 +67,16 @@ public:
 public:
     UFUNCTION(BlueprintCallable, Category = "Health")
     void TestHealthValue();
+
+
+public:
+    UPROPERTY(EditDefaultsOnly, Category = "GAS|Test")
+    TSubclassOf<UGameplayEffect> TestDamageEffect;
+
+
+    UFUNCTION(BlueprintCallable, Category = "Health")
+    void TestHealthValueEffect();
+    
+
 #pragma endregion
 };
