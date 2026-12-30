@@ -36,6 +36,19 @@ void ARPGCharacterBase::PossessedBy(AController* NewController)
 
         AttributeSet->SetMaxHealth(100.0f);
         AttributeSet->SetHealth(100.0f);
+
+        // 초기 체력 설정이 끝난 뒤부터 Health 변경 알림을 받는다.
+        //GetGameplayAttributeValueChangeDelegate
+        if (!HealthChangeHandle.IsValid())
+        {
+            //FGameplayAttribute Attribute
+            FOnGameplayAttributeValueChange& FOGAVC = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate
+            (
+                URPGAttributeSet::GetHealthAttribute()
+            );
+
+            HealthChangeHandle = FOGAVC.AddUObject(this, &ARPGCharacterBase::OnHealthValueChanged);
+        }
     }
 }
 
@@ -82,7 +95,26 @@ void ARPGCharacterBase::BeginPlay()
         return;
     }
 
+
     MYSCREENLOG("[GAS] ASC Sucess");
+}
+
+void ARPGCharacterBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (IsValid(AbilitySystemComponent) &&
+        HealthChangeHandle.IsValid())
+    {
+        AbilitySystemComponent
+            ->GetGameplayAttributeValueChangeDelegate(
+                URPGAttributeSet::GetHealthAttribute()
+            )
+            .Remove(HealthChangeHandle);
+    }
+
+    //이벤트 등록 정보를 초기화
+    HealthChangeHandle.Reset();
+
+    Super::EndPlay(EndPlayReason);
 }
 
 // Called every frame
@@ -199,4 +231,14 @@ void ARPGCharacterBase::TestHealthValueEffect()
     AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*specHandle.Data.Get());
 
     MYLOG("Complete oldHealth: %f, GetHealth: %f", oldHealth, GetHealth());
+}
+
+void ARPGCharacterBase::OnHealthValueChanged(const FOnAttributeChangeData& Data)
+{
+    const float OldValue = Data.OldValue;
+    const float NewValue = Data.NewValue;
+
+    const float DeltaValue = NewValue - OldValue;
+
+    MYSCREENLOG("OnHealthValueChanged %f, %f, %f",OldValue, NewValue, DeltaValue);
 }

@@ -30,6 +30,19 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
+#pragma region Health Change Notify
+
+    // 캐릭터가 게임에서 제거될 때 체력 변경 알림을 해제한다.
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+    // GAS가 Health 변경 정보를 전달할 때 실행할 함수
+    void OnHealthValueChanged(const FOnAttributeChangeData& Data);
+
+    // 이번에 등록한 함수만 정확하게 해제하기 위한 식별자
+    FDelegateHandle HealthChangeHandle;
+
+#pragma endregion
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -43,7 +56,6 @@ public:
     void OnHealthChanged(float DeltaValue, const struct FGameplayTagContainer& EventTags);
 
 #pragma endregion
-
 
 #pragma region IAbilitySystemInterface
 
