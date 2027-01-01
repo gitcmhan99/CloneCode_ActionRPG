@@ -17,9 +17,13 @@ public class RPG : ModuleRules
             "Engine",
             "InputCore",
             "EnhancedInput",
+
+            //GAS 모듈
             "GameplayTags",
             "GameplayAbilities",
             "GameplayTasks"
+
+
             //"MoviePlayer",
             //"AIModule"
         });

@@ -41,4 +41,7 @@ public:
     *   return Health.GetCurrentValue();
     * }
     */
+
+public:
+    virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
 };

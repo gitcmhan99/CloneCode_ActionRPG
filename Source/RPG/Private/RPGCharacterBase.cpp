@@ -230,7 +230,64 @@ void ARPGCharacterBase::TestHealthValueEffect()
     //ApplyGameplayEffectSpecToSelf(const FGameplayEffectSpec &Spec, FPredictionKey PredictionKey)
     AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*specHandle.Data.Get());
 
-    MYLOG("Complete oldHealth: %f, GetHealth: %f", oldHealth, GetHealth());
+    MYLOG("TestHealthValueEffect > oldHealth: %f, GetHealth: %f", oldHealth, GetHealth());
+}
+
+//UPROPERTY(BlueprintCallable, Category = "GAS|Test")
+void ARPGCharacterBase::TestGamplayTags()
+{
+    //1. GameplayTag를 로드하기
+    const FGameplayTag Tag_Damage = FGameplayTag::RequestGameplayTag(
+        FName(TEXT("Damage")),
+        false
+    );
+
+    const FGameplayTag Tag_DamageFire = FGameplayTag::RequestGameplayTag(
+        FName(TEXT("Damage.Fire")),
+        false
+    );
+
+    const FGameplayTag Tag_DamageIce = FGameplayTag::RequestGameplayTag(
+        FName(TEXT("Damage.Ice")),
+        false
+    );
+
+    const FGameplayTag Tag_DamageCritical = FGameplayTag::RequestGameplayTag(
+        FName(TEXT("Damage.Critical")),
+        false
+    );
+
+    //2. Tag 검증하기
+    if (!Tag_Damage.IsValid() ||
+        !Tag_DamageFire.IsValid() ||
+        !Tag_DamageIce.IsValid() ||
+        !Tag_DamageCritical.IsValid())
+    {
+        MYLOG_ERROR("Tag 검증 오류");
+
+        return;
+    }
+
+    //3.  (Option)
+    bool isDamageFireMatch = Tag_DamageFire.MatchesTag(Tag_Damage);
+    bool isDamageFireMatchExact = Tag_DamageFire.MatchesTagExact(Tag_Damage);
+
+    MYLOG("isDamageFireMatch: %s", isDamageFireMatch ? TEXT("TRUE") : TEXT("FALSE"));
+    MYLOG("isDamageFireMatchExact: %s", isDamageFireMatchExact ? TEXT("TRUE") : TEXT("FALSE"));
+
+    //4. FGameplayTagContainer 태그 등록
+    FGameplayTagContainer eventTags;
+
+    eventTags.AddTag(Tag_DamageFire);
+    eventTags.AddTag(Tag_DamageCritical);
+
+    //활용 함수
+    eventTags.HasTag(Tag_DamageFire);
+    eventTags.HasTagExact(Tag_DamageFire);
+
+    eventTags.RemoveTag(Tag_DamageCritical);
+
+    MYLOG("RemoveTag: %s", *eventTags.ToString());
 }
 
 void ARPGCharacterBase::OnHealthValueChanged(const FOnAttributeChangeData& Data)
